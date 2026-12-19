@@ -61,7 +61,7 @@ Please change the parent <Route path="${k}"> to <Route path="${k==="/"?"*":`${k}
 .elder-teaser-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:20px 32px;align-items:start}
 .elder-teaser-player{grid-column:1;grid-row:1;position:relative;width:100%;aspect-ratio:16 / 9;background:#36302A;border-radius:6px;overflow:hidden}
 .elder-teaser-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.elder-teaser-documentary-button{grid-column:1;grid-row:2;display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto;padding:14px 24px;background:#F8F3EC;color:#36302A;border:1px solid #F8F3EC;border-radius:4px;font-family:Figtree,sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;line-height:1.5;text-transform:uppercase;text-align:center;text-decoration:none;transition:background .2s}
+.elder-teaser-documentary-button{grid-column:1 / -1;grid-row:2;display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto;padding:14px 24px;background:#F8F3EC;color:#36302A;border:1px solid #F8F3EC;border-radius:4px;font-family:Figtree,sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;line-height:1.5;text-transform:uppercase;text-align:center;text-decoration:none;transition:background .2s}
 .elder-teaser-documentary-button:hover{background:#E9DDCC}
 .elder-teaser-documentary-button:focus-visible{outline:2px solid #F8F3EC;outline-offset:4px}
 .elder-teaser-story{grid-column:2;grid-row:1;min-width:0;display:flex;justify-content:center}
