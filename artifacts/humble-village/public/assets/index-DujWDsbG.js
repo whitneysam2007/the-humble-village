@@ -15,17 +15,24 @@ Please change the parent <Route path="${k}"> to <Route path="${k==="/"?"*":`${k}
   z.useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
+    const grid = frame.parentElement;
     const update = () => {
-      const bounds = frame.getBoundingClientRect();
       const button = buttonRef.current;
-      const height = button ? button.getBoundingClientRect().bottom - bounds.top : bounds.height;
-      // Two original-ratio photos, two 48px captions and a 16px gap.
-      const width = Math.max(1, ((height - 16 - 2 * 48) / 2) * (524 / 709));
+      const styles = getComputedStyle(grid);
+      const columnGap = parseFloat(styles.columnGap) || 0;
+      const rowGap = parseFloat(styles.rowGap) || 0;
+      const buttonHeight = button ? button.getBoundingClientRect().height : 0;
+      // Solve the content-fit column width directly, avoiding resize feedback.
+      // Video is 16:9; photos retain 524:709; captions are 48px with a 16px gap.
+      const width = Math.max(1, (
+        (grid.getBoundingClientRect().width - columnGap) * (9 / 16)
+        + rowGap + buttonHeight - 2 * 48 - 16
+      ) / (2 * (709 / 524) + 9 / 16));
       setPhotoWidth(previous => Math.abs(previous - width) > 0.1 ? width : previous);
     };
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(frame);
+    observer.observe(grid);
     if (buttonRef.current) observer.observe(buttonRef.current);
     return () => observer.disconnect();
   }, []);
@@ -34,12 +41,8 @@ Please change the parent <Route path="${k}"> to <Route path="${k==="/"?"*":`${k}
     { src: "/images/elder-recovery/elder-after.webp", alt: "Elder smiling two and a half months later", caption: "2½ months later" }
   ];
   return n.jsxs("section", {
-    id: "elder-recovery", className: "elder-teaser-section", "aria-labelledby": "elder-recovery-title",
+    id: "elder-recovery", className: "elder-teaser-section", "aria-label": "The Humble Village teaser and Elder’s recovery",
     children: [n.jsxs("div", { className: "elder-teaser-wrap", children: [
-      n.jsxs("h2", { id: "elder-recovery-title", children: [
-        n.jsx(De, { to: "/about#our-mission", className: "elder-teaser-mission-link", children: "Our Mission" }),
-        " in Action"
-      ] }),
       n.jsxs("div", { className: "elder-teaser-grid", children: [
         n.jsx("div", { className: "elder-teaser-player", ref: frameRef, children: n.jsx("iframe", {
           src: "https://player.vimeo.com/video/1246143442?autoplay=0&title=0&byline=0&portrait=0&dnt=1",
@@ -56,13 +59,13 @@ Please change the parent <Route path="${k}"> to <Route path="${k==="/"?"*":`${k}
       ]})
     ]}),
     n.jsx("style", { children: `
-.elder-teaser-section{background:#36302A;color:#F8F3EC;padding:60px 40px 64px;scroll-margin-top:100px}
+.elder-teaser-section{background:#36302A;color:#F8F3EC;padding:40px;scroll-margin-top:100px}
 .elder-teaser-wrap{max-width:1320px;margin:0 auto}
 .elder-teaser-wrap h2{font-family:'Libre Baskerville',serif;font-size:clamp(30px,3.2vw,44px);font-weight:400;line-height:1.2;text-align:center;margin:0 0 32px;color:#F8F3EC}
 .elder-teaser-mission-link{color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 .elder-teaser-mission-link:hover{color:#E9DDCC}
 .elder-teaser-mission-link:focus-visible{outline:2px solid #F8F3EC;outline-offset:6px;border-radius:2px}
-.elder-teaser-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+.elder-teaser-grid{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:20px 24px;align-items:start}
 .elder-teaser-player{grid-column:1;grid-row:1;position:relative;width:100%;aspect-ratio:16 / 9;background:#36302A;border-radius:6px;overflow:hidden}
 .elder-teaser-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .elder-teaser-documentary-button{grid-column:1;grid-row:2;display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto;padding:14px 24px;background:#F8F3EC;color:#36302A;border:1px solid #F8F3EC;border-radius:4px;font-family:Figtree,sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;line-height:1.5;text-transform:uppercase;text-align:center;text-decoration:none;transition:background .2s}
@@ -70,10 +73,10 @@ Please change the parent <Route path="${k}"> to <Route path="${k==="/"?"*":`${k}
 .elder-teaser-documentary-button:focus-visible{outline:2px solid #F8F3EC;outline-offset:4px}
 .elder-teaser-story{grid-column:2;grid-row:1 / 3;min-width:0;display:flex;justify-content:center}
 .elder-teaser-photos{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:100%}
-.elder-teaser-photos figure{margin:0;min-width:0;background:#E9DDCC;border-radius:5px;overflow:hidden}
+.elder-teaser-photos figure{margin:0;min-width:0;background:#F8F3EC;border-radius:5px;overflow:hidden}
 .elder-teaser-photos img{display:block;width:100%;height:auto}
 .elder-teaser-photos figcaption{box-sizing:border-box;height:48px;display:grid;place-items:center;font-family:Figtree,sans-serif;font-size:12px;font-weight:600;line-height:1.35;color:#36302A;padding:6px;text-align:center}
-@media(max-width:1024px){.elder-teaser-section{padding:48px 24px 52px}.elder-teaser-grid{grid-template-columns:1fr;gap:28px}.elder-teaser-wrap h2{margin-bottom:28px}.elder-teaser-story{grid-column:1;grid-row:3}.elder-teaser-photos{width:200px!important}.elder-teaser-photos figcaption{font-size:13px;padding:6px 8px}}
+@media(max-width:1024px){.elder-teaser-section{padding:32px 24px}.elder-teaser-grid{grid-template-columns:1fr;gap:24px}.elder-teaser-wrap h2{margin-bottom:28px}.elder-teaser-story{grid-column:1;grid-row:3}.elder-teaser-photos{width:200px!important}.elder-teaser-photos figcaption{font-size:13px;padding:6px 8px}}
 @media(max-width:480px){.elder-teaser-section{padding-left:20px;padding-right:20px}}
 ` })]
   });
